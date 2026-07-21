@@ -1,0 +1,50 @@
+# Local development stack: Postgres + FastAPI backend + React frontend.
+#
+# In production the database is Supabase (managed Postgres): drop the `db`
+# service and point the backend's DATABASE_URL at your Supabase connection
+# string. The schema in ./supabase/migrations is applied automatically to the
+# local `db` on first boot (Postgres runs *.sql from /docker-entrypoint-initdb.d
+# in file-name order: 0001..., then 0002...).
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: finance
+      POSTGRES_PASSWORD: finance
+      POSTGRES_DB: finance
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./supabase/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U finance -d finance"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg2://finance:finance@db:5432/finance
+      CORS_ORIGINS: "http://localhost:5173,http://localhost:8080"
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # Baked into the static build; the browser calls the backend directly.
+        VITE_API_URL: "http://localhost:8000/api"
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+
+volumes:
+  db_data:
