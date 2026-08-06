@@ -8,11 +8,12 @@ from app.domain.entities import TransactionTemplate
 from app.domain.enums import TransactionType
 from app.domain.exceptions import NotFoundError, ValidationError
 from app.domain.repositories import CategoryRepository, TemplateRepository
+from app.domain.services import format_concept
 
 
 def _validate(command: TemplateCommand, categories: CategoryRepository) -> None:
     """Enforce cross-field business rules before persisting a template."""
-    if not command.name or len(command.name) > 159:
+    if not command.name.strip() or len(command.name.strip()) > 159:
         raise ValidationError("El nombre es obligatorio y admite máximo 159 caracteres.")
     if command.default_amount <= 0:
         raise ValidationError("El valor debe ser mayor que cero.")
@@ -63,7 +64,7 @@ class CreateTemplate:
             id=None,
             transaction_type=command.transaction_type,
             category_id=command.category_id,
-            name=command.name,
+            name=format_concept(command.name),
             default_amount=command.default_amount,
             frequency=command.frequency,
             is_essential=command.is_essential,
@@ -84,7 +85,7 @@ class UpdateTemplate:
         _validate(command, self._categories)
         existing.transaction_type = command.transaction_type
         existing.category_id = command.category_id
-        existing.name = command.name
+        existing.name = format_concept(command.name)
         existing.default_amount = command.default_amount
         existing.frequency = command.frequency
         existing.is_essential = command.is_essential

@@ -12,13 +12,13 @@ from app.domain.enums import Frequency, TransactionType
 from tests.fakes import FakeCategoryRepository, FakeTransactionRepository
 
 
-def _tx(category_id, ttype, amount, month, essential=None, year=2026):
+def _tx(category_id, ttype, amount, month, essential=None, year=2026, name="x"):
     return Transaction(
         id=uuid4(),
         template_id=None,
         transaction_type=ttype,
         category_id=category_id,
-        name="x",
+        name=name,
         amount=Decimal(amount),
         frequency=Frequency.MONTHLY,
         is_essential=essential,
@@ -93,6 +93,43 @@ def test_yearly_summary_income_expense_and_net(service_factory, category_by_code
     assert jan.expense_total == Decimal("1500000")
     assert jan.net == Decimal("3500000")
     assert summary.net_total == Decimal("3500000")
+
+
+def test_top_concepts_aggregates_and_ranks(service_factory, category_by_code):
+    """Same concept across months is summed; ranked desc; % over total expenses."""
+    car = category_by_code["CAR"].id
+    food = category_by_code["FOOD"].id
+    ent = category_by_code["ENTERTAINMENT"].id
+    svc = service_factory([
+        # "Mercado" appears twice -> 300000 + 300000 = 600000
+        _tx(food, TransactionType.EXPENSE, "300000", 1, essential=True, name="Mercado"),
+        _tx(food, TransactionType.EXPENSE, "300000", 2, essential=True, name="Mercado"),
+        _tx(car, TransactionType.EXPENSE, "1300000", 3, essential=True, name="Seguro auto"),
+        _tx(ent, TransactionType.EXPENSE, "100000", 3, essential=False, name="Netflix"),
+    ])
+    result = svc.top_concepts(2026, None, limit=5)
+    # total expenses = 2.000.000
+    assert result.total_expenses == Decimal("2000000")
+    # Top concept is the car insurance (1.300.000 -> 65%)
+    assert result.items[0].name == "Seguro auto"
+    assert result.items[0].category_code == "CAR"
+    assert result.items[0].total == Decimal("1300000")
+    assert result.items[0].percentage == 65.0
+    # "Mercado" aggregated across both months.
+    mercado = next(i for i in result.items if i.name == "Mercado")
+    assert mercado.total == Decimal("600000")
+
+
+def test_top_concepts_respects_limit(service_factory, category_by_code):
+    food = category_by_code["FOOD"].id
+    svc = service_factory(
+        [
+            _tx(food, TransactionType.EXPENSE, str(100000 + i), 1, essential=True, name=f"Concepto {i}")
+            for i in range(8)
+        ]
+    )
+    result = svc.top_concepts(2026, 1, limit=3)
+    assert len(result.items) == 3
 
 
 def test_savings_by_month(service_factory, category_by_code):

@@ -35,6 +35,15 @@ export const parseGrouped = (raw: string): number => {
 export const formatPercent = (value: number): string =>
   `${value.toLocaleString(LOCALE, { maximumFractionDigits: 1 })}%`;
 
+/**
+ * Sentence-case a concept/description with clean spacing (mirrors the backend
+ * rule). Used for display so pre-existing data also looks consistent.
+ */
+export const formatConcept = (raw: string): string => {
+  const cleaned = raw.trim().replace(/\s+/g, " ");
+  return cleaned ? cleaned[0].toUpperCase() + cleaned.slice(1) : cleaned;
+};
+
 const compactFormatter = new Intl.NumberFormat(LOCALE, {
   notation: "compact",
   maximumFractionDigits: 1,

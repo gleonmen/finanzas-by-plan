@@ -8,6 +8,7 @@ from app.interfaces.api.schemas import (
     EssentialBreakdownOut,
     ExpensesByCategoryOut,
     SavingsOut,
+    TopConceptsOut,
     YearlySummaryOut,
 )
 
@@ -30,6 +31,16 @@ def essential_breakdown(
     month: int | None = Query(default=None, ge=1, le=12),
 ):
     return reports.essential_breakdown(year, month)
+
+
+@router.get("/top-concepts", response_model=TopConceptsOut)
+def top_concepts(
+    reports: ReportServiceDep,
+    year: int = Query(ge=2000, le=2100),
+    month: int | None = Query(default=None, ge=1, le=12),
+    limit: int = Query(default=5, ge=1, le=20),
+):
+    return reports.top_concepts(year, month, limit)
 
 
 @router.get("/yearly-summary", response_model=YearlySummaryOut)

@@ -3,6 +3,7 @@ import type {
   EssentialBreakdown,
   ExpensesByCategory,
   Savings,
+  TopConcepts,
   YearlySummary,
 } from "../domain/types";
 
@@ -22,6 +23,17 @@ export const fetchEssentialBreakdown = async (
 ): Promise<EssentialBreakdown> => {
   const { data } = await api.get<EssentialBreakdown>("/reports/essential-breakdown", {
     params: { year, month },
+  });
+  return data;
+};
+
+export const fetchTopConcepts = async (
+  year: number,
+  month?: number,
+  limit = 5,
+): Promise<TopConcepts> => {
+  const { data } = await api.get<TopConcepts>("/reports/top-concepts", {
+    params: { year, month, limit },
   });
   return data;
 };

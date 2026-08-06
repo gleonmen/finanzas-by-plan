@@ -10,7 +10,7 @@ import {
 import type { Template, TemplateInput } from "../../domain/types";
 import { useCategoryMap } from "../../hooks/useCategoryMap";
 import { categoryColor } from "../../lib/colors";
-import { formatCurrency } from "../../lib/format";
+import { formatConcept, formatCurrency } from "../../lib/format";
 import { categoryLabel, frequencyLabels, transactionTypeLabels } from "../../i18n/es";
 import { TemplateForm } from "./TemplateForm";
 
@@ -98,7 +98,7 @@ export function TemplatesPage() {
                 const code = codeOf(t.category_id);
                 return (
                   <tr key={t.id}>
-                    <td>{t.name}</td>
+                    <td>{formatConcept(t.name)}</td>
                     <td>
                       <span className={`badge badge-${t.transaction_type.toLowerCase()}`}>
                         {transactionTypeLabels[t.transaction_type]}

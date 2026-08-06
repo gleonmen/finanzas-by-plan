@@ -72,6 +72,20 @@ class YearlySummaryResult:
 
 
 @dataclass
+class ConceptAmount:
+    name: str
+    category_code: str
+    total: Decimal
+    percentage: float
+
+
+@dataclass
+class TopConceptsResult:
+    total_expenses: Decimal
+    items: list[ConceptAmount]
+
+
+@dataclass
 class MonthlySavings:
     month: int
     total: Decimal
@@ -174,6 +188,28 @@ class ReportService:
             net_total=income_total - expense_total,
             expenses_by_category=by_category,
         )
+
+    def top_concepts(self, year: int, month: int | None, limit: int = 5) -> TopConceptsResult:
+        """Top-N expense concepts (by name+category) regardless of category, with
+        each concept's share of total expenses in the period."""
+        codes = self._category_codes()
+        rows = self._transactions.list(year, month, TransactionType.EXPENSE)
+        grouped: dict[tuple[str, UUID], Decimal] = {}
+        for tx in rows:
+            key = (tx.name, tx.category_id)
+            grouped[key] = grouped.get(key, ZERO) + tx.amount
+        total = sum(grouped.values(), ZERO)
+        ordered = sorted(grouped.items(), key=lambda kv: kv[1], reverse=True)[:limit]
+        items = [
+            ConceptAmount(
+                name=name,
+                category_code=codes.get(category_id, "UNKNOWN"),
+                total=amount,
+                percentage=_pct(amount, total),
+            )
+            for (name, category_id), amount in ordered
+        ]
+        return TopConceptsResult(total_expenses=total, items=items)
 
     def savings(self, year: int) -> SavingsResult:
         codes = self._category_codes()

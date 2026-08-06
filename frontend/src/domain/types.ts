@@ -89,6 +89,18 @@ export interface YearlySummary {
   expenses_by_category: Record<string, string>;
 }
 
+export interface ConceptAmount {
+  name: string;
+  category_code: string;
+  total: string;
+  percentage: number;
+}
+
+export interface TopConcepts {
+  total_expenses: string;
+  items: ConceptAmount[];
+}
+
 export interface MonthlySavings {
   month: number;
   total: string;

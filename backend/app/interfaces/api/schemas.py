@@ -133,6 +133,22 @@ class YearlySummaryOut(BaseModel):
     expenses_by_category: dict[str, Decimal]
 
 
+class ConceptAmountOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    name: str
+    category_code: str
+    total: Decimal
+    percentage: float
+
+
+class TopConceptsOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    total_expenses: Decimal
+    items: list[ConceptAmountOut]
+
+
 class MonthlySavingsOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

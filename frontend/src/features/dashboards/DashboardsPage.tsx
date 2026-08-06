@@ -3,6 +3,7 @@ import { MONTHS } from "../../domain/enums";
 import { monthLabels } from "../../i18n/es";
 import { ExpensesByCategoryCard } from "./ExpensesByCategoryCard";
 import { EssentialBreakdownCard } from "./EssentialBreakdownCard";
+import { TopConceptsCard } from "./TopConceptsCard";
 import { YearlySummaryCard } from "./YearlySummaryCard";
 import { SavingsCard } from "./SavingsCard";
 
@@ -56,6 +57,8 @@ export function DashboardsPage() {
         <ExpensesByCategoryCard year={year} month={monthParam} />
         <EssentialBreakdownCard year={year} month={monthParam} />
       </div>
+
+      <TopConceptsCard year={year} month={monthParam} />
 
       <YearlySummaryCard year={year} />
       <SavingsCard year={year} />

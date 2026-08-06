@@ -6,6 +6,7 @@ import type { Frequency } from "../../domain/enums";
 import { FREQUENCIES, MONTHS } from "../../domain/enums";
 import type { Transaction, TransactionInput } from "../../domain/types";
 import { useCategoryMap } from "../../hooks/useCategoryMap";
+import { formatConcept } from "../../lib/format";
 import {
   categoryLabel,
   frequencyLabels,
@@ -98,7 +99,7 @@ export function TransactionForm({
                 <option value="">Selecciona…</option>
                 {templates.map((t) => (
                   <option key={t.id} value={t.id}>
-                    {transactionTypeLabels[t.transaction_type]} · {categoryLabel(codeOf(t.category_id))} · {t.name}
+                    {transactionTypeLabels[t.transaction_type]} · {categoryLabel(codeOf(t.category_id))} · {formatConcept(t.name)}
                   </option>
                 ))}
               </select>

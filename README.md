@@ -17,12 +17,17 @@ de dónde vienen los ingresos y en qué se van los egresos.
   por defecto**.
 - **Registrar movimientos**: al elegir una plantilla se **precargan** el valor y
   la periodicidad (ambos editables); se registra por mes y año.
-- **4 dashboards**:
+- **5 dashboards**:
   1. Egresos por categoría (torta) + total.
   2. Esenciales vs. no esenciales: total y porcentaje.
-  3. Resumen anual: ingresos vs. egresos por mes, año corrido (YTD), y egresos por
+  3. Top 5 conceptos con más gasto (sin importar la categoría): concepto,
+     categoría, valor y % sobre el total de egresos del período.
+  4. Resumen anual: ingresos vs. egresos por mes, año corrido (YTD), y egresos por
      esencial/no esencial y por categoría.
-  4. Ahorros e inversiones: total mensual invertido/ahorrado.
+  5. Ahorros e inversiones: total mensual invertido/ahorrado.
+
+El **concepto** (nombre/descripción) se normaliza a *sentence case* con espacios
+limpios al guardarse (regla de dominio `format_concept`).
 
 Los reportes usan **contabilidad por caja**: un monto cae completo en el mes en
 que se registra (los montos anuales no se prorratean). La periodicidad es
@@ -101,6 +106,7 @@ Base: `/api`
 | GET/PUT/DELETE | `/transactions/{id}` | Obtener / editar / eliminar |
 | GET | `/reports/expenses-by-category?year=&month=` | Torta de egresos |
 | GET | `/reports/essential-breakdown?year=&month=` | Esencial vs. no esencial |
+| GET | `/reports/top-concepts?year=&month=&limit=` | Top N conceptos con más gasto |
 | GET | `/reports/yearly-summary?year=` | Resumen anual + YTD |
 | GET | `/reports/savings?year=` | Ahorros/inversiones por mes |
 
